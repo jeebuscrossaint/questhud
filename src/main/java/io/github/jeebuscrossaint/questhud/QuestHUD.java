@@ -6,6 +6,7 @@ import cc.polyfrost.oneconfig.utils.commands.CommandManager;
 import io.github.jeebuscrossaint.questhud.command.QuestHUDCommand;
 import io.github.jeebuscrossaint.questhud.config.QuestHUDConfig;
 import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions;
+import io.github.jeebuscrossaint.questhud.quest.ModeMatcher;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.QuestTracker;
 import net.minecraft.client.Minecraft;
@@ -34,5 +35,6 @@ public class QuestHUD {
         File dir = new File(Minecraft.getMinecraft().mcDataDir, "config/questhud");
         Multithreading.runAsync(() -> QuestDefinitions.load(new File(dir, "quests.json")));
         Multithreading.runAsync(() -> ChallengeDefinitions.load(new File(dir, "challenges.json")));
+        Multithreading.runAsync(() -> ModeMatcher.load(new File(dir, "games.json")));
     }
 }

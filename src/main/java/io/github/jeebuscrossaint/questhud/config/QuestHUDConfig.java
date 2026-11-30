@@ -52,6 +52,11 @@ public class QuestHUDConfig extends Config {
             category = "General", subcategory = "Which quests")
     public static boolean onlyCurrentGame = true;
 
+    @Switch(name = "Only the current mode",
+            description = "Inside a game, hide quests and minigame challenges for its other modes (Dropper shows Dropper and general Arcade ones). Game lobbies still show everything for that game.",
+            category = "General", subcategory = "Which quests")
+    public static boolean onlyCurrentMode = true;
+
     @Switch(name = "Everything in the main lobby", description = "In hubs (main lobby, limbo, SkyBlock), list every active quest.",
             category = "General", subcategory = "Which quests")
     public static boolean allInHubs = true;

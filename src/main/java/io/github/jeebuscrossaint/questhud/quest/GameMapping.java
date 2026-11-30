@@ -23,6 +23,7 @@ public final class GameMapping {
         RAW.put("BEDWARS", Collections.singletonList("bedwars"));
         RAW.put("DUELS", Collections.singletonList("duels"));
         RAW.put("ARCADE", Collections.singletonList("arcade"));
+        RAW.put("DROPPER", Collections.singletonList("arcade"));
         RAW.put("BUILD_BATTLE", Collections.singletonList("buildbattle"));
         RAW.put("MURDER_MYSTERY", Collections.singletonList("murdermystery"));
         RAW.put("PIT", Collections.singletonList("pit"));

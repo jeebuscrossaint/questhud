@@ -7,6 +7,7 @@ import io.github.jeebuscrossaint.questhud.config.QuestHUDConfig;
 import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions.Challenge;
 import io.github.jeebuscrossaint.questhud.quest.GameMapping;
+import io.github.jeebuscrossaint.questhud.quest.ModeMatcher;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions.Objective;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions.Quest;
@@ -38,9 +39,12 @@ public class QuestListHud extends TextHud {
         LocrawInfo loc = t.location();
         boolean hub = GameMapping.isHub(loc);
         List<String> games = GameMapping.questGames(loc);
+        ModeMatcher.Place place = loc == null ? null : ModeMatcher.place(loc.getRawGameType(), loc.getGameMode());
+        boolean byMode = QuestHUDConfig.onlyCurrentMode && !hub && place != null && place.mode != null;
 
         if (QuestHUDConfig.showTitle) {
             String where = hub ? "" : GameMapping.displayName(loc);
+            if (byMode) where += " §8· §7" + place.modeName;
             lines.add("§6§lQuests" + (where.isEmpty() ? "" : " §7" + where));
         }
 
@@ -54,6 +58,7 @@ public class QuestListHud extends TextHud {
             Quest q = QuestDefinitions.get(id);
             if (q == null || !periodShown(q.period)) continue;
             if (QuestHUDConfig.onlyCurrentGame && !hub && !games.contains(q.game)) continue;
+            if (byMode && games.contains(q.game) && !ModeMatcher.questFits(place, q)) continue;
             if (hub && !QuestHUDConfig.allInHubs && QuestHUDConfig.onlyCurrentGame) continue;
             Status s = t.statusOf(q);
             if (s == Status.COMPLETED && !QuestHUDConfig.showCompleted) continue;
@@ -71,7 +76,7 @@ public class QuestListHud extends TextHud {
             lines.add(t.hasData() || t.error() == null ? "§7no active quests" : "§7no quest data yet");
         }
         if (QuestHUDConfig.showChallenges && t.hasData()) {
-            challenges(lines, t, hub ? java.util.Collections.<String>emptyList() : games);
+            challenges(lines, t, hub ? java.util.Collections.<String>emptyList() : games, byMode ? place : null);
         }
         if (t.error() != null) {
             lines.add("§c" + t.error() + ("no API key".equals(t.error()) ? " §7(/questhud)" : ""));
@@ -89,7 +94,7 @@ public class QuestListHud extends TextHud {
         return ids;
     }
 
-    private static void challenges(List<String> lines, QuestTracker t, List<String> games) {
+    private static void challenges(List<String> lines, QuestTracker t, List<String> games, ModeMatcher.Place place) {
         int done = t.challengesDoneToday();
         int cap = QuestHUDConfig.challengeCap;
         String c = done >= cap ? "§a" : "§e";
@@ -97,6 +102,7 @@ public class QuestListHud extends TextHud {
         if (!QuestHUDConfig.listChallenges || done >= cap) return;
         for (String g : games) {
             for (Challenge ch : ChallengeDefinitions.forGame(g)) {
+                if (place != null && !ModeMatcher.challengeFits(place, ch)) continue;
                 boolean finished = t.challengeDoneToday(ch.id) > 0;
                 if (finished && QuestHUDConfig.hideDoneChallenges) continue;
                 StringBuilder b = new StringBuilder(finished ? "§7" + ch.name + " §a✔" : "§f" + ch.name);

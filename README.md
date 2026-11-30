@@ -12,7 +12,10 @@ Rush ✔
 Feeding the Void
 ```
 
-- Lists the quests for the game you are in (or in its lobby), plus everything active when you are in the main lobby.
+- Lists what matters for the mode you are in. In Dropper: the Dropper challenge
+  and the general Arcade quests, not Hypixel Says or Party Games. In Mini SkyWars:
+  the Mini quest, not the Solo or Lucky Block ones. Game lobbies show the whole
+  game; the main lobby shows everything active.
 - Daily, weekly and monthly quests, each one toggleable.
 - Progress as `3/5`, `60%` or a bar; optional base XP reward.
 - Completed quests stay ticked off until they reset (Hypixel resets on US Eastern time).
@@ -40,6 +43,14 @@ practice means at the end of a game. QuestHUD asks again:
 - on `/questhud refresh`.
 
 One request per refresh, never more than once every 15 seconds.
+
+## Matching quests to modes
+
+Mode names come from Hypixel's `/v2/resources/games`. A quest that names a mode
+("Mini SkyWars Wins", "PVP Run") shows only in that mode; one that names none
+("Arcade Gamer", "SkyWars Wins") shows in every mode of its game. Challenges in
+Arcade, TNT Games and Wool Games are named after their minigame and follow the
+same rule; other games' challenges work in any mode, so they always show.
 
 ## Challenges
 
