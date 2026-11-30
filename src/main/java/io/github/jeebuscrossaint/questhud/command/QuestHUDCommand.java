@@ -38,6 +38,9 @@ public class QuestHUDCommand {
         }
         active.sort(Comparator.comparing((Quest q) -> q.game).thenComparing(q -> q.shortName));
         if (t.error() != null) say("§c" + t.error());
+        if (t.hasData()) {
+            say("§6§lChallenges today §e" + t.challengesDoneToday() + "§7/§e" + io.github.jeebuscrossaint.questhud.config.QuestHUDConfig.challengeCap);
+        }
         if (active.isEmpty()) {
             say("§7No active quests.");
             return;

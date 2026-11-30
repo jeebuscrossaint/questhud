@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.utils.Multithreading;
 import cc.polyfrost.oneconfig.utils.commands.CommandManager;
 import io.github.jeebuscrossaint.questhud.command.QuestHUDCommand;
 import io.github.jeebuscrossaint.questhud.config.QuestHUDConfig;
+import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.QuestTracker;
 import net.minecraft.client.Minecraft;
@@ -30,7 +31,8 @@ public class QuestHUD {
 
         // Quest names, objectives and rewards come from a public endpoint that
         // needs no key; cached so the HUD still works when the API is down.
-        File cache = new File(Minecraft.getMinecraft().mcDataDir, "config/questhud/quests.json");
-        Multithreading.runAsync(() -> QuestDefinitions.load(cache));
+        File dir = new File(Minecraft.getMinecraft().mcDataDir, "config/questhud");
+        Multithreading.runAsync(() -> QuestDefinitions.load(new File(dir, "quests.json")));
+        Multithreading.runAsync(() -> ChallengeDefinitions.load(new File(dir, "challenges.json")));
     }
 }

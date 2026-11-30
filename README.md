@@ -7,12 +7,17 @@ Quests SkyWars
 D SkyWars Solo Wins 1/3
 W SkyWars Kills 87/150
 D Mini SkyWars Wins ✔
+Challenges 3/10
+Rush ✔
+Feeding the Void
 ```
 
 - Lists the quests for the game you are in (or in its lobby), plus everything active when you are in the main lobby.
 - Daily, weekly and monthly quests, each one toggleable.
 - Progress as `3/5`, `60%` or a bar; optional base XP reward.
 - Completed quests stay ticked off until they reset (Hypixel resets on US Eastern time).
+- Challenges: how many of today's 10 you have used, and the current game's
+  challenges ticked off once done. Needs the API key.
 - Moves, scales and themes like any other OneConfig HUD.
 
 ## Setup
@@ -36,13 +41,21 @@ practice means at the end of a game. QuestHUD asks again:
 
 One request per refresh, never more than once every 15 seconds.
 
+## Challenges
+
+The player API keeps challenge completions in twelve rotating day buckets
+(`day_a` to `day_l`), one per day counted from 2015-10-11 midnight Eastern.
+That scheme comes from a 2017 post by Hypixel staff; if Hypixel ever changes
+it, the count reads 0 rather than something wrong-looking. The daily cap is a
+setting in case Hypixel changes it.
+
 ## Commands
 
 | Command | |
 |---|---|
 | `/questhud` | settings |
 | `/questhud refresh` | fetch now |
-| `/questhud list` | every active quest, all games, in chat |
+| `/questhud list` | today's challenge count and every active quest, all games, in chat |
 
 ## Building
 

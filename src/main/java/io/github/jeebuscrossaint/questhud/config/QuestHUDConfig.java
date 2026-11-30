@@ -73,6 +73,24 @@ public class QuestHUDConfig extends Config {
             category = "General", subcategory = "Which quests")
     public static boolean showInactive = false;
 
+    // ---- challenges ----
+
+    @Switch(name = "Challenges", description = "How many of today's challenges you have used.",
+            category = "General", subcategory = "Challenges")
+    public static boolean showChallenges = true;
+
+    @Switch(name = "List the game's challenges", description = "Each challenge for the current game, ticked once done today.",
+            category = "General", subcategory = "Challenges")
+    public static boolean listChallenges = true;
+
+    @Switch(name = "Hide challenges done today", category = "General", subcategory = "Challenges")
+    public static boolean hideDoneChallenges = false;
+
+    @Slider(name = "Daily challenge cap", min = 1, max = 30, step = 1,
+            description = "Hypixel's per-day challenge limit. 10 at the time of writing.",
+            category = "General", subcategory = "Challenges")
+    public static int challengeCap = 10;
+
     // ---- look ----
 
     @Dropdown(name = "Progress style", options = {"3/5", "60%", "Bar"}, category = "General", subcategory = "Look")

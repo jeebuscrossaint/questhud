@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Maps /locraw game types to the game keys used by the quest API. */
+/** Maps /locraw game types to the game keys used by the quest and challenge APIs. */
 public final class GameMapping {
     private static final Map<String, List<String>> RAW = new HashMap<>();
     /** Places that are not any one game: the main lobby, limbo, SkyBlock, ... */
@@ -27,7 +27,8 @@ public final class GameMapping {
         RAW.put("MURDER_MYSTERY", Collections.singletonList("murdermystery"));
         RAW.put("PIT", Collections.singletonList("pit"));
         RAW.put("UHC", Collections.singletonList("uhc"));
-        RAW.put("SPEED_UHC", Collections.singletonList("uhc"));
+        // Speed UHC quests live under "uhc"; its challenges have their own key.
+        RAW.put("SPEED_UHC", Arrays.asList("uhc", "speeduhc"));
         RAW.put("TNTGAMES", Collections.singletonList("tntgames"));
         RAW.put("MCGO", Collections.singletonList("mcgo"));
         RAW.put("SURVIVAL_GAMES", Collections.singletonList("hungergames"));

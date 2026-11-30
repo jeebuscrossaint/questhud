@@ -4,6 +4,8 @@ import cc.polyfrost.oneconfig.hud.TextHud;
 import cc.polyfrost.oneconfig.utils.hypixel.HypixelUtils;
 import cc.polyfrost.oneconfig.utils.hypixel.LocrawInfo;
 import io.github.jeebuscrossaint.questhud.config.QuestHUDConfig;
+import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions;
+import io.github.jeebuscrossaint.questhud.quest.ChallengeDefinitions.Challenge;
 import io.github.jeebuscrossaint.questhud.quest.GameMapping;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions;
 import io.github.jeebuscrossaint.questhud.quest.QuestDefinitions.Objective;
@@ -68,6 +70,9 @@ public class QuestListHud extends TextHud {
         if (shown.isEmpty()) {
             lines.add(t.hasData() || t.error() == null ? "§7no active quests" : "§7no quest data yet");
         }
+        if (QuestHUDConfig.showChallenges && t.hasData()) {
+            challenges(lines, t, hub ? java.util.Collections.<String>emptyList() : games);
+        }
         if (t.error() != null) {
             lines.add("§c" + t.error() + ("no API key".equals(t.error()) ? " §7(/questhud)" : ""));
         }
@@ -82,6 +87,23 @@ public class QuestListHud extends TextHud {
             }
         }
         return ids;
+    }
+
+    private static void challenges(List<String> lines, QuestTracker t, List<String> games) {
+        int done = t.challengesDoneToday();
+        int cap = QuestHUDConfig.challengeCap;
+        String c = done >= cap ? "§a" : "§e";
+        lines.add("§6§lChallenges " + c + done + "§7/" + c + cap);
+        if (!QuestHUDConfig.listChallenges || done >= cap) return;
+        for (String g : games) {
+            for (Challenge ch : ChallengeDefinitions.forGame(g)) {
+                boolean finished = t.challengeDoneToday(ch.id) > 0;
+                if (finished && QuestHUDConfig.hideDoneChallenges) continue;
+                StringBuilder b = new StringBuilder(finished ? "§7" + ch.name + " §a✔" : "§f" + ch.name);
+                if (QuestHUDConfig.showXp && !finished && ch.xp > 0) b.append(" §8+").append(shortNumber(ch.xp));
+                lines.add(b.toString());
+            }
+        }
     }
 
     private static boolean periodShown(QuestDefinitions.Period p) {
@@ -186,5 +208,12 @@ public class QuestListHud extends TextHud {
         lines.add(d + "§fSkyWars Solo Wins " + format(1, 3));
         lines.add(w + "§fSkyWars Kills " + format(87, 150));
         if (QuestHUDConfig.showCompleted) lines.add(d + "§7Mini SkyWars Wins §a✔");
+        if (QuestHUDConfig.showChallenges) {
+            lines.add("§6§lChallenges §e3§7/§e" + QuestHUDConfig.challengeCap);
+            if (QuestHUDConfig.listChallenges) {
+                lines.add("§7Rush §a✔");
+                lines.add("§fFeeding the Void");
+            }
+        }
     }
 }

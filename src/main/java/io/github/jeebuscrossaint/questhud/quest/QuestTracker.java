@@ -55,6 +55,8 @@ public final class QuestTracker {
     private static final long MIN_GAP_MS = 15_000;
 
     private volatile Map<String, Progress> progress = Collections.emptyMap();
+    /** Day bucket (day_a..day_l) to challenge id to completions that day. */
+    private volatile Map<String, Map<String, Integer>> challengeDays = Collections.emptyMap();
     private final Set<String> chatActivated = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean fetching = new AtomicBoolean();
     private volatile long lastFetch;
@@ -83,6 +85,23 @@ public final class QuestTracker {
         if (p == null || !p.active) return -1;
         Integer v = p.objectives.get(objectiveId);
         return v == null ? 0 : v;
+    }
+
+    /** Completions of this challenge today; 0 if none or unknown. */
+    public int challengeDoneToday(String challengeId) {
+        Map<String, Integer> today = challengeDays.get(Resets.challengeDayKey(System.currentTimeMillis()));
+        if (today == null) return 0;
+        Integer n = today.get(challengeId);
+        return n == null ? 0 : n;
+    }
+
+    /** Challenges completed today across every game. */
+    public int challengesDoneToday() {
+        Map<String, Integer> today = challengeDays.get(Resets.challengeDayKey(System.currentTimeMillis()));
+        if (today == null) return 0;
+        int sum = 0;
+        for (int n : today.values()) sum += n;
+        return sum;
     }
 
     public Set<String> knownQuestIds() {
@@ -156,6 +175,9 @@ public final class QuestTracker {
                 }
             }
             progress = parsed;
+            challengeDays = player != null && player.isJsonObject()
+                    ? parseChallenges(player.getAsJsonObject().get("challenges"))
+                    : Collections.emptyMap();
             // Chat activations were a stopgap; drop the ones the API has caught up on.
             chatActivated.removeIf(id -> {
                 Progress p = parsed.get(id);
@@ -166,6 +188,23 @@ public final class QuestTracker {
         } catch (Exception e) {
             error = "can't reach the Hypixel API";
         }
+    }
+
+    private static Map<String, Map<String, Integer>> parseChallenges(JsonElement el) {
+        Map<String, Map<String, Integer>> days = new HashMap<>();
+        if (el == null || !el.isJsonObject()) return days;
+        for (Map.Entry<String, JsonElement> day : el.getAsJsonObject().entrySet()) {
+            // Only the day_x buckets; all_time and anything else is not today's count.
+            if (!day.getKey().startsWith("day_") || !day.getValue().isJsonObject()) continue;
+            Map<String, Integer> counts = new HashMap<>();
+            for (Map.Entry<String, JsonElement> c : day.getValue().getAsJsonObject().entrySet()) {
+                if (c.getValue().isJsonPrimitive() && c.getValue().getAsJsonPrimitive().isNumber()) {
+                    counts.put(c.getKey(), c.getValue().getAsInt());
+                }
+            }
+            days.put(day.getKey(), counts);
+        }
+        return days;
     }
 
     private static Progress parseProgress(JsonObject q) {
